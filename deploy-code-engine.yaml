@@ -1,0 +1,111 @@
+# IBM Cloud Code Engine Deployment Configuration
+# This file can be used with the IBM Cloud CLI to deploy the application
+
+apiVersion: v1
+kind: Application
+metadata:
+  name: milvus-knowledge-base-app
+  labels:
+    app: milvus-kb
+    version: v1
+spec:
+  # Container image (replace with your container registry)
+  image: icr.io/namespace/milvus-knowledge-base:latest
+  
+  # Resource allocation
+  resources:
+    requests:
+      cpu: "0.5"
+      memory: "1Gi"
+    limits:
+      cpu: "2"
+      memory: "4Gi"
+  
+  # Scaling configuration
+  scale:
+    minReplicas: 1
+    maxReplicas: 5
+    concurrency: 100
+  
+  # Port configuration
+  port: 8080
+  
+  # Environment variables (set these in Code Engine console or CLI)
+  env:
+    - name: WATSONX_APIKEY
+      valueFrom:
+        secretKeyRef:
+          name: watsonx-credentials
+          key: apikey
+    - name: WATSONX_PROJECT_ID
+      valueFrom:
+        secretKeyRef:
+          name: watsonx-credentials
+          key: project_id
+    - name: WATSONX_URL
+      value: "https://us-south.ml.cloud.ibm.com"
+    - name: MILVUS_HOST
+      valueFrom:
+        secretKeyRef:
+          name: milvus-credentials
+          key: host
+    - name: MILVUS_PORT
+      valueFrom:
+        secretKeyRef:
+          name: milvus-credentials
+          key: port
+    - name: MILVUS_USER
+      valueFrom:
+        secretKeyRef:
+          name: milvus-credentials
+          key: user
+    - name: MILVUS_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: milvus-credentials
+          key: password
+    - name: OPENSEARCH_HOST
+      valueFrom:
+        secretKeyRef:
+          name: opensearch-credentials
+          key: host
+    - name: OPENSEARCH_PORT
+      valueFrom:
+        secretKeyRef:
+          name: opensearch-credentials
+          key: port
+    - name: OPENSEARCH_USER
+      valueFrom:
+        secretKeyRef:
+          name: opensearch-credentials
+          key: user
+    - name: OPENSEARCH_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: opensearch-credentials
+          key: password
+    - name: EMBEDDING_MODEL
+      value: "ibm/granite-embedding-278m-multilingual"
+    - name: PORT
+      value: "8080"
+  
+  # Health checks
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 8080
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: 8080
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+# Made with Bob

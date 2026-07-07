@@ -1,0 +1,22 @@
+# Flask Web Framework
+Flask==3.0.0
+Werkzeug==3.0.1
+
+# Milvus Vector Database
+pymilvus==2.3.4
+
+# IBM WatsonX AI
+ibm-watsonx-ai==0.2.6
+
+# Data Processing
+numpy==1.26.2
+
+# Environment Variables
+python-dotenv==1.0.0
+
+# WSGI Server for Production
+gunicorn==21.2.0
+
+# Required for pymilvus compatibility
+setuptools==69.0.0
+marshmallow<4.0.0
